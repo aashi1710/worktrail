@@ -5,6 +5,7 @@ Short rules for agents working on this repository.
 ## Scope
 
 - This is **Milestone 1**: local-only, standard-library core, rule-based detection.
+- M1 includes both halves of the journal: **issues** (lifecycle) and **threads** (one per session, with file churn), plus the `graph.json` model and `map` / `path` / `diff` views.
 - Do not add network calls, vector stores, embeddings, a web UI, accounts, or team sharing.
 - Do not start Milestone 2 (`--llm`, hooks, `mcp`) without asking the maintainer.
 
@@ -13,14 +14,16 @@ Short rules for agents working on this repository.
 - **Project gating:** never write outside a detected project root.
 - **Determinism:** identical logs must produce identical journal files.
 - **Idempotency:** `scan` twice must not duplicate entries or change bytes.
-- **Redaction:** every string written to `.issuetrail/` goes through `redact.redact`.
+- **Redaction:** every string written to `.worktrail/` goes through `redact.redact`.
+- **Stable identity:** thread/issue IDs and journal `key` fields must not contain absolute paths or change when logs move.
 - **Defensive parsing:** unknown fields are ignored, malformed records are counted, nothing crashes.
 - **No raw tool output** in the journal; store short summaries only.
+- **Console safety:** any glyph printed to a terminal must go through the ASCII fallback (`trail._glyphs`); files stay UTF-8.
 
 ## Code style
 
 - Python 3.10+, `from __future__ import annotations`, type hints on public functions.
-- Standard library only for `issuetrail` core. Ask before adding a runtime dependency.
+- Standard library only for `worktrail` core. Ask before adding a runtime dependency.
 - Small functions; `pathlib` everywhere; UTF-8; LF newlines.
 - Keep `ruff check .` clean and add tests with every module.
 
