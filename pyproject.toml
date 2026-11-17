@@ -1,0 +1,58 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "issuetrail"
+version = "0.1.0"
+description = "Zero-effort issue journal for coding-agent sessions"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+authors = [{ name = "Aashi", email = "98670263+aashi1710@users.noreply.github.com" }]
+keywords = ["ai", "agents", "debugging", "journal", "claude-code", "codex", "gemini-cli"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Software Development :: Debuggers",
+  "Topic :: Utilities",
+]
+dependencies = []
+
+[project.optional-dependencies]
+llm = ["openai>=1.0"]
+dev = ["pytest>=8,<9", "ruff>=0.6"]
+
+[project.scripts]
+issuetrail = "issuetrail.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/aashi1710/issuetrail"
+Issues = "https://github.com/aashi1710/issuetrail/issues"
+Repository = "https://github.com/aashi1710/issuetrail"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/issuetrail"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src/issuetrail", "tests", "README.md", "AGENTS.md", "LICENSE"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM"]
+ignore = ["E501"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

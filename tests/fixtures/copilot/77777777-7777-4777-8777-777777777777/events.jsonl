@@ -1,0 +1,11 @@
+{"type": "session.start", "timestamp": "2026-11-10T09:00:00.000Z", "data": {"sessionId": "77777777-7777-4777-8777-777777777777", "copilotVersion": "1.0.80", "context": {"cwd": "__PROJECT__"}}}
+{"type": "user.message", "timestamp": "2026-11-10T09:00:01.000Z", "data": {"content": "Fix the failing login test."}}
+{"type": "assistant.message", "timestamp": "2026-11-10T09:00:04.000Z", "data": {"content": "", "toolRequests": [{"toolCallId": "tc1", "name": "bash", "arguments": {"command": "pytest tests/test_login.py -q"}}]}}
+{"type": "tool.execution_start", "timestamp": "2026-11-10T09:00:05.000Z", "data": {"toolCallId": "tc1", "toolName": "bash", "arguments": {"command": "pytest tests/test_login.py -q"}}}
+{"type": "tool.execution_complete", "timestamp": "2026-11-10T09:00:09.000Z", "data": {"toolCallId": "tc1", "toolName": "bash", "success": false, "result": {"content": "Traceback (most recent call last):\n  File \"tests/test_login.py\", line 42, in test_login\n    page.wait_for_selector('#login')\nTimeoutError: waiting for selector '#login' after 30000ms\nFAILED tests/test_login.py::test_login - TimeoutError"}}}
+{"type": "assistant.message", "timestamp": "2026-11-10T09:00:19.000Z", "data": {"content": "", "toolRequests": [{"toolCallId": "tc2", "name": "edit", "arguments": {"path": "tests/test_login.py"}}]}}
+{"type": "tool.execution_start", "timestamp": "2026-11-10T09:00:20.000Z", "data": {"toolCallId": "tc2", "toolName": "edit", "arguments": {"path": "tests/test_login.py"}}}
+{"type": "tool.execution_complete", "timestamp": "2026-11-10T09:00:21.000Z", "data": {"toolCallId": "tc2", "toolName": "edit", "success": true, "result": {"content": "file updated"}}}
+{"type": "assistant.message", "timestamp": "2026-11-10T09:00:29.000Z", "data": {"content": "", "toolRequests": [{"toolCallId": "tc3", "name": "bash", "arguments": {"command": "pytest tests/test_login.py -q"}}]}}
+{"type": "tool.execution_start", "timestamp": "2026-11-10T09:00:30.000Z", "data": {"toolCallId": "tc3", "toolName": "bash", "arguments": {"command": "pytest tests/test_login.py -q"}}}
+{"type": "tool.execution_complete", "timestamp": "2026-11-10T09:00:34.000Z", "data": {"toolCallId": "tc3", "toolName": "bash", "success": true, "result": {"content": "1 passed in 2.31s"}}}

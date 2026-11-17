@@ -1,0 +1,2 @@
+# Keep the repository byte-stable across Windows, macOS, and Linux.
+* text=auto eol=lf

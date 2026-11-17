@@ -1,0 +1,51 @@
+[
+  {
+    "ts": 1762760400000,
+    "type": "say",
+    "say": "tool",
+    "text": "{\"tool\": \"readFile\", \"path\": \"tests/test_login.py\"}",
+    "conversationHistoryIndex": 0
+  },
+  {
+    "ts": 1762760401000,
+    "type": "say",
+    "say": "tool",
+    "text": "{\"tool\": \"readFile\", \"path\": \"tests/test_login.py\"}",
+    "conversationHistoryIndex": 1
+  },
+  {
+    "ts": 1762760402000,
+    "type": "say",
+    "say": "tool",
+    "text": "{\"tool\": \"readFile\", \"path\": \"tests/test_login.py\"}",
+    "conversationHistoryIndex": 2
+  },
+  {
+    "ts": 1762760403000,
+    "type": "say",
+    "say": "tool",
+    "text": "{\"tool\": \"readFile\", \"path\": \"tests/test_login.py\"}",
+    "conversationHistoryIndex": 3
+  },
+  {
+    "ts": 1762760404000,
+    "type": "say",
+    "say": "tool",
+    "text": "{\"tool\": \"readFile\", \"path\": \"tests/test_login.py\"}",
+    "conversationHistoryIndex": 4
+  },
+  {
+    "ts": 1762760405000,
+    "type": "say",
+    "say": "tool",
+    "text": "{\"tool\": \"readFile\", \"path\": \"tests/test_login.py\"}",
+    "conversationHistoryIndex": 5
+  },
+  {
+    "ts": 1762760406000,
+    "type": "say",
+    "say": "tool",
+    "text": "{\"tool\": \"readFile\", \"path\": \"tests/test_login.py\"}",
+    "conversationHistoryIndex": 6
+  }
+]
