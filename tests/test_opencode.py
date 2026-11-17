@@ -5,10 +5,10 @@ import sqlite3
 from datetime import datetime, timezone
 from pathlib import Path
 
-from issuetrail.detect import process_sessions
-from issuetrail.journal import Journal
-from issuetrail.sources import create_source
-from issuetrail.state import State
+from worktrail.detect import process_sessions
+from worktrail.journal import Journal
+from worktrail.sources import create_source
+from worktrail.state import State
 
 ERROR = (
     "Traceback (most recent call last):\n"

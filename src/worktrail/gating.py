@@ -14,7 +14,7 @@ PROJECT_MARKERS = (
     "pom.xml",
 )
 
-JOURNAL_DIR_NAME = ".issuetrail"
+JOURNAL_DIR_NAME = ".worktrail"
 
 
 def is_project_dir(path: Path) -> bool:

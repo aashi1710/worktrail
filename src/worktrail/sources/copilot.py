@@ -15,6 +15,7 @@ from .base import SessionRef, Source
 from .common import (
     as_dict,
     content_text,
+    edit_stats,
     failed_from_result,
     parse_timestamp,
     tool_args,
@@ -142,6 +143,7 @@ class CopilotSource(Source):
                     args = tool_args(data.get("arguments"))
                     command = tool_command(name, args)
                     paths = tool_paths(name, args)
+                    added, removed = edit_stats(name, args)
                     pending[call_id] = {
                         "name": name,
                         "command": command,
@@ -166,6 +168,8 @@ class CopilotSource(Source):
                                 cwd=session.cwd or "",
                                 kind="edit",
                                 paths=paths,
+                                added=added,
+                                removed=removed,
                                 index=lineno * 1000,
                             )
                         )

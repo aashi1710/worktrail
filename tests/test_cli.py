@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from issuetrail.cli import main
+from worktrail.cli import main
 
 from .conftest import FIXTURES, materialize
 
@@ -29,7 +29,7 @@ def test_scan_is_idempotent(tmp_path: Path, project: Path, outside: Path) -> Non
     ]
     assert main(args) == 0
     first = snapshot(project)
-    assert ".issuetrail/INDEX.md" in first
+    assert ".worktrail/INDEX.md" in first
 
     assert main(args) == 0
     second = snapshot(project)
@@ -54,7 +54,7 @@ def test_scan_creates_expected_journal(tmp_path: Path, project: Path, outside: P
         == 0
     )
 
-    journal_dir = project / ".issuetrail"
+    journal_dir = project / ".worktrail"
     index = (journal_dir / "INDEX.md").read_text(encoding="utf-8")
     assert "ISS-001 | recurring" in index
     assert "ISS-002 | open" in index
@@ -99,7 +99,7 @@ def test_session_outside_project_writes_nothing(
         )
         == 0
     )
-    assert not (project / ".issuetrail").exists()
+    assert not (project / ".worktrail").exists()
 
 
 def test_dry_run_writes_nothing(tmp_path: Path, project: Path, outside: Path) -> None:
@@ -119,7 +119,7 @@ def test_dry_run_writes_nothing(tmp_path: Path, project: Path, outside: Path) ->
         )
         == 0
     )
-    assert not (project / ".issuetrail").exists()
+    assert not (project / ".worktrail").exists()
 
 
 def test_doctor_reports_parse_warnings(

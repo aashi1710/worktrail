@@ -16,6 +16,7 @@ from .base import SessionRef, Source
 from .common import (
     as_dict,
     content_text,
+    edit_stats,
     failed_from_result,
     parse_timestamp,
     tool_args,
@@ -177,7 +178,9 @@ class ClineSource(Source):
                         command = tool_command(name, args)
                         paths = tool_paths(name, args)
                         session.events.append(
-                            _tool_event(session, ts, event_index, name, command, paths, tool_id)
+                            _tool_event(
+                                session, ts, event_index, name, args, command, paths, tool_id
+                            )
                         )
                         # Keep the pairing on the event payload for the result.
                         session.events[-1]._tool_id = tool_id  # type: ignore[attr-defined]
@@ -229,10 +232,12 @@ def _tool_event(
     ts: datetime,
     index: int,
     name: str,
+    args: dict[str, Any],
     command: str | None,
     paths: list[str],
     tool_id: str,
 ) -> Event:
+    added, removed = edit_stats(name, args)
     if command:
         return Event(
             session_id=session.session_id,
@@ -249,6 +254,8 @@ def _tool_event(
             cwd=session.cwd or "",
             kind="edit",
             paths=paths,
+            added=added,
+            removed=removed,
             index=index,
         )
     return Event(
@@ -316,6 +323,7 @@ def _parse_ui_messages(
             args = tool_args(payload)
             paths = tool_paths(tool_name, args)
             command = tool_command(tool_name, args)
+            added, removed = edit_stats(tool_name, args)
             if command:
                 session.events.append(
                     Event(
@@ -335,6 +343,8 @@ def _parse_ui_messages(
                         cwd=session.cwd or "",
                         kind="edit",
                         paths=paths,
+                        added=added,
+                        removed=removed,
                         index=index * 1000,
                     )
                 )

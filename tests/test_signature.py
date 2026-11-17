@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from issuetrail.signature import (
+from worktrail.signature import (
     error_hash,
     extract_signature,
     normalize_error,

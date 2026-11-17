@@ -71,6 +71,12 @@ _EXIT_CODE = re.compile(
     re.IGNORECASE,
 )
 _PATCH_PATH = re.compile(r"^\*\*\* (?:Update|Add|Delete) File:\s*(.+?)\s*$", re.MULTILINE)
+_PATCH_ADD = re.compile(r"^\+(?!\+\+)", re.MULTILINE)
+_PATCH_DEL = re.compile(r"^-(?!--)", re.MULTILINE)
+
+_OLD_KEYS = ("old_string", "old_str", "oldText", "old_text", "old")
+_NEW_KEYS = ("new_string", "new_str", "newText", "new_text", "new")
+_CONTENT_KEYS = ("content", "file_text", "new_content", "fileText")
 
 
 def parse_timestamp(value: Any) -> datetime | None:
@@ -203,6 +209,42 @@ def tool_paths(name: str, args: dict[str, Any]) -> list[str]:
             seen.add(path)
             unique.append(path)
     return unique
+
+
+def edit_stats(name: str, args: dict[str, Any]) -> tuple[int, int]:
+    """Best-effort (added, removed) line counts for an edit invocation."""
+    if not is_edit_tool(name):
+        return 0, 0
+
+    patch = args.get("input", args.get("patch"))
+    if isinstance(patch, str) and "*** " in patch:
+        return len(_PATCH_ADD.findall(patch)), len(_PATCH_DEL.findall(patch))
+
+    removed = 0
+    added = 0
+    for key in _OLD_KEYS:
+        value = args.get(key)
+        if isinstance(value, str):
+            removed = len(value.splitlines())
+            break
+    for key in _NEW_KEYS:
+        value = args.get(key)
+        if isinstance(value, str):
+            added = len(value.splitlines())
+            break
+    if added or removed:
+        return added, removed
+
+    for key in _CONTENT_KEYS:
+        value = args.get(key)
+        if isinstance(value, str) and value:
+            return len(value.splitlines()), 0
+    for edit in args.get("edits") or []:
+        if isinstance(edit, dict):
+            edit_added, edit_removed = edit_stats("edit", edit)
+            added += edit_added
+            removed += edit_removed
+    return added, removed
 
 
 def tool_output(value: Any, extra: Any = None) -> str:

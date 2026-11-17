@@ -12,6 +12,7 @@ from .journal import Issue, Journal, TimelineEntry
 from .redact import redact
 from .signature import Signature, extract_signature
 from .state import State
+from .util import stable_key
 
 
 @dataclass
@@ -21,6 +22,7 @@ class DetectionStats:
     recurrences: int = 0
     fixes: int = 0
     skipped_events: int = 0
+    links: list[tuple[str, str, str]] = field(default_factory=list)
 
 
 @dataclass
@@ -83,6 +85,7 @@ def process_session(
                     force=force,
                 ):
                     stats.symptoms += 1
+                    _link(stats, session, issue, "symptom")
             else:
                 if not state.has_entry(symptom_key):
                     recurrence_key = _key(issue.id, session, event, "recurred")
@@ -93,6 +96,7 @@ def process_session(
                         state,
                     ):
                         stats.recurrences += 1
+                        _link(stats, session, issue, "recurred")
             pending[issue.id] = _Pending(
                 issue=issue,
                 command=_normalize_command(event.command),
@@ -114,7 +118,16 @@ def process_session(
                     state,
                 ):
                     stats.fixes += 1
+                    _link(stats, session, item.issue, "fixed")
                 del pending[issue_id]
+
+
+def _link(stats: DetectionStats, session: ParsedSession, issue: Issue, kind: str) -> None:
+    """Remember which session produced an issue event (used by the trail map)."""
+    key = stable_key(f"{session.source}:{session.key}")
+    item = (key, issue.id, kind)
+    if item not in stats.links:
+        stats.links.append(item)
 
 
 def commands_equivalent(first: str | None, second: str | None) -> bool:

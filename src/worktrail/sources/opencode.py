@@ -13,6 +13,7 @@ from ..util import path_key, sha1_text
 from .base import SessionRef, Source
 from .common import (
     content_text,
+    edit_stats,
     failed_from_result,
     parse_timestamp,
     tool_args,
@@ -82,6 +83,7 @@ class OpenCodeSource(Source):
                     path=db_path,
                     session_id=session_id,
                     cwd=str(row["directory"]) if row["directory"] else None,
+                    meta={"title": str(row["title"]) if row["title"] else ""},
                 )
 
     def parse(self, ref: SessionRef) -> ParsedSession:
@@ -91,6 +93,7 @@ class OpenCodeSource(Source):
             cwd=ref.cwd,
             source=self.name,
             key=ref.key,
+            title=str(ref.meta.get("title") or ""),
         )
         conn = self._connect(ref.path)
         if conn is None:
@@ -173,6 +176,7 @@ class OpenCodeSource(Source):
                 args = tool_args(state.get("input"))
                 command = tool_command(name, args)
                 paths = tool_paths(name, args)
+                added, removed = edit_stats(name, args)
                 if command:
                     session.events.append(
                         Event(
@@ -192,6 +196,8 @@ class OpenCodeSource(Source):
                             cwd=session.cwd or "",
                             kind="edit",
                             paths=paths,
+                            added=added,
+                            removed=removed,
                             index=index,
                         )
                     )

@@ -1,4 +1,4 @@
-"""Command-line interface for issuetrail."""
+"""Command-line interface for worktrail."""
 
 from __future__ import annotations
 
@@ -15,6 +15,19 @@ from .journal import Journal
 from .sources import AGENT_CHOICES, auto_sources, create_source
 from .sources.base import SessionRef, Source
 from .state import State
+from .trail import Trail, read_text
+
+
+def _write(text: str) -> None:
+    """Write to stdout, replacing characters the console cannot encode."""
+    try:
+        sys.stdout.write(text)
+    except UnicodeEncodeError:
+        encoding = getattr(sys.stdout, "encoding", None)
+        if not encoding:
+            raise
+        cleaned = text.encode(encoding, errors="replace").decode(encoding, errors="replace")
+        sys.stdout.write(cleaned)
 
 
 @dataclass
@@ -29,10 +42,10 @@ class DiscoveryStats:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="issuetrail",
-        description="Keep a compact journal of coding-agent issues in your project.",
+        prog="worktrail",
+        description="Keep a compact trail of what your coding agent did: issues, threads, files.",
     )
-    parser.add_argument("--version", action="version", version=f"issuetrail {__version__}")
+    parser.add_argument("--version", action="version", version=f"worktrail {__version__}")
     subparsers = parser.add_subparsers(dest="command", required=True)
 
     scan = subparsers.add_parser("scan", help="scan session logs for this project")
@@ -55,9 +68,26 @@ def build_parser() -> argparse.ArgumentParser:
     index = subparsers.add_parser("index", help="print the issue index")
     index.add_argument("--path", type=Path, default=None, help="project path (default: cwd)")
 
-    show = subparsers.add_parser("show", help="print one issue")
-    show.add_argument("issue", help="issue id, e.g. ISS-014")
+    show = subparsers.add_parser("show", help="print one issue or thread")
+    show.add_argument("issue", help="issue or thread id, e.g. ISS-014 or THR-003")
     show.add_argument("--path", type=Path, default=None, help="project path (default: cwd)")
+
+    map_cmd = subparsers.add_parser("map", help="show the thread/file/issue map")
+    map_cmd.add_argument("--path", type=Path, default=None, help="project path (default: cwd)")
+    map_cmd.add_argument(
+        "--mermaid", action="store_true", help="print a Mermaid flowchart instead of a tree"
+    )
+    map_cmd.add_argument("--ascii", action="store_true", help="never use Unicode glyphs")
+
+    path_cmd = subparsers.add_parser("path", help="history of one file across threads")
+    path_cmd.add_argument("file", help="file path or basename, e.g. src/app.py")
+    path_cmd.add_argument("--path", type=Path, default=None, help="project path (default: cwd)")
+    path_cmd.add_argument("--ascii", action="store_true", help="never use Unicode glyphs")
+
+    diff_cmd = subparsers.add_parser("diff", help="what one thread changed")
+    diff_cmd.add_argument("thread", help="thread id, e.g. THR-003")
+    diff_cmd.add_argument("--path", type=Path, default=None, help="project path (default: cwd)")
+    diff_cmd.add_argument("--ascii", action="store_true", help="never use Unicode glyphs")
 
     doctor = subparsers.add_parser("doctor", help="report what scan can see")
     doctor.add_argument("--path", type=Path, default=None, help="project path (default: cwd)")
@@ -85,6 +115,12 @@ def main(argv: list[str] | None = None) -> int:
         return cmd_index(args)
     if args.command == "show":
         return cmd_show(args)
+    if args.command == "map":
+        return cmd_map(args)
+    if args.command == "path":
+        return cmd_path(args)
+    if args.command == "diff":
+        return cmd_diff(args)
     if args.command == "doctor":
         return cmd_doctor(args)
     parser.print_help()
@@ -95,7 +131,7 @@ def cmd_scan(args: argparse.Namespace) -> int:
     root = find_project_root(args.path or Path.cwd())
     if root is None:
         if not args.quiet:
-            print("issuetrail: no project root found (nothing written)")
+            print("worktrail: no project root found (nothing written)")
         return 0
 
     sources = _sources(args.agent, args.logs_dir)
@@ -111,7 +147,10 @@ def cmd_scan(args: argparse.Namespace) -> int:
 
     before = set(journal.issues)
     detection = process_sessions(parsed, journal, state)
-    changed = journal.save(dry_run=args.dry_run)
+    trail = Trail(root)
+    trail.build(parsed, detection.links, journal)
+    changed = journal.save(dry_run=args.dry_run, threads=trail.index_lines())
+    trail.save(dry_run=args.dry_run, journal=journal)
 
     if not args.dry_run:
         by_key = {f"{ref.source}:{ref.key}": ref for _, ref in refs}
@@ -135,45 +174,104 @@ def cmd_scan(args: argparse.Namespace) -> int:
             state.save()
 
     if not args.quiet:
-        _print_scan_summary(root, discovery, detection, changed, before, journal, args.dry_run)
+        _print_scan_summary(
+            root, discovery, detection, changed, before, journal, trail, args.dry_run
+        )
     return 0
 
 
 def cmd_index(args: argparse.Namespace) -> int:
     root = find_project_root(args.path or Path.cwd())
     if root is None:
-        print("issuetrail: no project root found", file=sys.stderr)
+        print("worktrail: no project root found", file=sys.stderr)
         return 1
     journal = Journal(root)
-    sys.stdout.write(journal.read_index())
+    _write(journal.read_index())
     return 0
 
 
 def cmd_show(args: argparse.Namespace) -> int:
     root = find_project_root(args.path or Path.cwd())
     if root is None:
-        print("issuetrail: no project root found", file=sys.stderr)
+        print("worktrail: no project root found", file=sys.stderr)
         return 1
-    match = re.fullmatch(r"(?:ISS-)?(\d+)", args.issue.strip(), re.IGNORECASE)
+    raw = args.issue.strip()
+    if re.fullmatch(r"(?:THR-)?\d+", raw, re.IGNORECASE) and raw.upper().startswith("THR"):
+        thread_id = f"THR-{int(raw.split('-')[-1]):03d}"
+        trail = Trail(root)
+        if not trail.find(thread_id):
+            print(f"worktrail: {thread_id} not found", file=sys.stderr)
+            return 1
+        text = read_text(trail.threads_dir / f"{thread_id}.md")
+        if not text:
+            print(f"worktrail: {thread_id} has no file on disk", file=sys.stderr)
+            return 1
+        _write(text)
+        if not text.endswith("\n"):
+            _write("\n")
+        return 0
+
+    match = re.fullmatch(r"(?:ISS-)?(\d+)", raw, re.IGNORECASE)
     if not match:
-        print(f"issuetrail: invalid issue id {args.issue!r}", file=sys.stderr)
+        print(f"worktrail: invalid id {args.issue!r}", file=sys.stderr)
         return 2
     issue_id = f"ISS-{int(match.group(1)):03d}"
     journal = Journal(root)
     issue = journal.find(issue_id)
     if issue is None:
-        print(f"issuetrail: {issue_id} not found", file=sys.stderr)
+        print(f"worktrail: {issue_id} not found", file=sys.stderr)
         return 1
-    sys.stdout.write(issue.text)
+    _write(issue.text)
     if not issue.text.endswith("\n"):
-        sys.stdout.write("\n")
+        _write("\n")
+    return 0
+
+
+def cmd_map(args: argparse.Namespace) -> int:
+    root = find_project_root(args.path or Path.cwd())
+    if root is None:
+        print("worktrail: no project root found", file=sys.stderr)
+        return 1
+    output = Trail(root).render_map(mermaid=args.mermaid, unicode=False if args.ascii else None)
+    _write(output + "\n")
+    return 0
+
+
+def cmd_path(args: argparse.Namespace) -> int:
+    root = find_project_root(args.path or Path.cwd())
+    if root is None:
+        print("worktrail: no project root found", file=sys.stderr)
+        return 1
+    output = Trail(root).render_path(args.file, unicode=False if args.ascii else None)
+    if output is None:
+        print(f"worktrail: no thread touched {args.file!r}", file=sys.stderr)
+        return 1
+    _write(output + "\n")
+    return 0
+
+
+def cmd_diff(args: argparse.Namespace) -> int:
+    root = find_project_root(args.path or Path.cwd())
+    if root is None:
+        print("worktrail: no project root found", file=sys.stderr)
+        return 1
+    match = re.fullmatch(r"(?:THR-)?(\d+)", args.thread.strip(), re.IGNORECASE)
+    if not match:
+        print(f"worktrail: invalid thread id {args.thread!r}", file=sys.stderr)
+        return 2
+    thread_id = f"THR-{int(match.group(1)):03d}"
+    output = Trail(root).render_diff(thread_id, unicode=False if args.ascii else None)
+    if output is None:
+        print(f"worktrail: {thread_id} not found", file=sys.stderr)
+        return 1
+    _write(output + "\n")
     return 0
 
 
 def cmd_doctor(args: argparse.Namespace) -> int:
     root = find_project_root(args.path or Path.cwd())
     if root is None:
-        print("issuetrail: no project root found")
+        print("worktrail: no project root found")
         return 0
     sources = _sources(args.agent, args.logs_dir)
     refs, discovery = _discover(sources, root)
@@ -189,6 +287,7 @@ def cmd_doctor(args: argparse.Namespace) -> int:
     print(f"Sessions skipped (other project): {discovery.skipped_other_project}")
     print(f"Parse warnings: {discovery.parse_errors}")
     print(f"Issues: {len(journal.issues)}")
+    print(f"Threads: {len(Trail(root).threads)}")
     for warning in journal.warnings:
         print(f"Warning: {warning}")
     return 0
@@ -262,6 +361,7 @@ def _print_scan_summary(
     changed: list[str],
     before: set[str],
     journal: Journal,
+    trail: Trail,
     dry_run: bool,
 ) -> None:
     parts = [f"{detection.sessions} session(s) in project"]
@@ -270,14 +370,16 @@ def _print_scan_summary(
         parts.append(f"{skipped} skipped")
     if detection.sessions == 0 and discovery.logs_found == 0:
         parts.append("no session logs found")
-    print("issuetrail scan: " + ", ".join(parts))
+    print("worktrail scan: " + ", ".join(parts))
     new = [issue_id for issue_id in changed if issue_id not in before]
     updated = [issue_id for issue_id in changed if issue_id in before]
     verb = "would write" if dry_run else "wrote"
     if new:
-        print(f"  new: {', '.join(new)}")
+        print(f"  new issues: {', '.join(new)}")
     if updated:
-        print(f"  updated: {', '.join(updated)}")
+        print(f"  updated issues: {', '.join(updated)}")
+    if trail.threads:
+        print(f"  threads: {len(trail.threads)}")
     if not changed:
-        print("  no changes")
+        print("  no issue changes")
     print(f"  {verb}: {journal_dir(root)}")

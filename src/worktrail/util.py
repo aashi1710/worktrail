@@ -30,3 +30,8 @@ def sha1_text(text: str) -> str:
 def path_key(path: str | Path) -> str:
     """Stable key for paths on case-insensitive and case-sensitive systems."""
     return os.path.normcase(os.path.abspath(str(path)))
+
+
+def stable_key(value: str) -> str:
+    """Short, path-free identity token written into the journal."""
+    return sha1_text(value)[:16]

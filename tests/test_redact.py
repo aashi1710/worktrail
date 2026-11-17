@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from issuetrail.redact import redact
+from worktrail.redact import redact
 
 FAKE_SECRETS = [
     "sk-test-abcdef1234567890",

@@ -15,6 +15,7 @@ from .base import SessionRef, Source
 from .common import (
     as_dict,
     content_text,
+    edit_stats,
     failed_from_result,
     parse_timestamp,
     tool_args,
@@ -141,6 +142,7 @@ class ClaudeCodeSource(Source):
                         }
                         command = pending[tool_id]["command"]
                         paths = pending[tool_id]["paths"]
+                        added, removed = edit_stats(name, args)
                         if command:
                             session.events.append(
                                 Event(
@@ -160,6 +162,8 @@ class ClaudeCodeSource(Source):
                                     cwd=session.cwd or "",
                                     kind="edit",
                                     paths=paths,
+                                    added=added,
+                                    removed=removed,
                                     index=index,
                                 )
                             )

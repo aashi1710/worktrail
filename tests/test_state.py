@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from issuetrail.state import State
+from worktrail.state import State
 
 
 def test_state_roundtrip(tmp_path: Path) -> None:

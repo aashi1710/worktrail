@@ -13,6 +13,7 @@ from ..util import path_key, sha1_text
 from .base import SessionRef, Source
 from .common import (
     content_text,
+    edit_stats,
     failed_from_result,
     parse_timestamp,
     tool_args,
@@ -165,6 +166,7 @@ class GeminiSource(Source):
                 args = tool_args(call.get("args"))
                 command = tool_command(name, args)
                 paths = tool_paths(name, args)
+                added, removed = edit_stats(name, args)
                 if command:
                     session.events.append(
                         Event(
@@ -184,6 +186,8 @@ class GeminiSource(Source):
                             cwd=session.cwd or "",
                             kind="edit",
                             paths=paths,
+                            added=added,
+                            removed=removed,
                             index=event_index,
                         )
                     )

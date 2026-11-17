@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from issuetrail.gating import find_project_root, same_path
+from worktrail.gating import find_project_root, same_path
 
 
 def test_finds_git_root_and_nested_pyproject(tmp_path: Path) -> None:

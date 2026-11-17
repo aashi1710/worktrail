@@ -21,6 +21,7 @@ from .base import SessionRef, Source
 from .common import (
     as_dict,
     content_text,
+    edit_stats,
     failed_from_result,
     parse_timestamp,
     tool_args,
@@ -61,8 +62,8 @@ _RESULT_TYPES = {
 
 
 def default_base_dir() -> Path:
-    value = os.environ.get("ISSUETRAIL_LOGS_DIR")
-    return Path(value).expanduser() if value else Path.home() / ".issuetrail" / "logs"
+    value = os.environ.get("WORKTRAIL_LOGS_DIR")
+    return Path(value).expanduser() if value else Path.home() / ".worktrail" / "logs"
 
 
 class GenericJsonlSource(Source):
@@ -385,6 +386,7 @@ def _tool_use(
 ) -> None:
     command = tool_command(name, args)
     paths = tool_paths(name, args)
+    added, removed = edit_stats(name, args)
     pending[call_id] = {"command": command, "paths": paths}
     if command:
         session.events.append(
@@ -405,6 +407,8 @@ def _tool_use(
                 cwd=session.cwd or "",
                 kind="edit",
                 paths=paths,
+                added=added,
+                removed=removed,
                 index=index,
             )
         )

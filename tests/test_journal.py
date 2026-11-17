@@ -3,9 +3,9 @@ from __future__ import annotations
 from datetime import datetime
 from pathlib import Path
 
-from issuetrail.journal import Journal, TimelineEntry
-from issuetrail.signature import extract_signature
-from issuetrail.state import State
+from worktrail.journal import Journal, TimelineEntry
+from worktrail.signature import extract_signature
+from worktrail.state import State
 
 
 def _signature():

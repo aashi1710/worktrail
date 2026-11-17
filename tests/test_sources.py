@@ -4,11 +4,11 @@ from pathlib import Path
 
 import pytest
 
-from issuetrail.detect import process_sessions
-from issuetrail.gating import same_path
-from issuetrail.journal import Journal
-from issuetrail.sources import create_source
-from issuetrail.state import State
+from worktrail.detect import process_sessions
+from worktrail.gating import same_path
+from worktrail.journal import Journal
+from worktrail.sources import create_source
+from worktrail.state import State
 
 from .conftest import FIXTURES, materialize
 

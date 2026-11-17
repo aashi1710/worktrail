@@ -21,6 +21,9 @@ class Event:
     paths: list[str] = field(default_factory=list)
     output: str | None = None
     failed: bool | None = None
+    # Approximate line churn for edit events, when the log exposes it.
+    added: int = 0
+    removed: int = 0
     # 1-based line number in the source log. Used to deduplicate journal
     # entries when a session log is re-analyzed.
     index: int = 0
@@ -39,6 +42,7 @@ class ParsedSession:
     last_line_hash: str = ""
     source: str = ""
     key: str = ""
+    title: str = ""
 
     @property
     def first_ts(self) -> datetime:
