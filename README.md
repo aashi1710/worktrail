@@ -4,7 +4,7 @@
 
 Your agent already writes down what it changed, what broke, and what fixed it. `worktrail` reads those session logs and keeps a tiny, human-readable trail inside your project: one line per issue and per session thread in `INDEX.md`, a file graph in `graph.json`, and detail on demand. Nothing to type, no cloud, no database to babysit — just a memory of the work your agent has already done.
 
-> **Status: v0.1.** Local-only, rule-based, no LLM required. The tool is named `worktrail` (free on PyPI and GitHub).
+> **Status: v0.1.** Local-only, rule-based, no LLM required. Source: <https://github.com/aashi1710/worktrail>. PyPI publication is planned.
 
 ## 30-second demo
 
@@ -85,8 +85,10 @@ The formats are **not stable public APIs**. Parsers are defensive: unknown field
 
 ## Install
 
+Not on PyPI yet. Install the current version straight from GitHub:
+
 ```bash
-pipx install worktrail
+pipx install "git+https://github.com/aashi1710/worktrail"
 ```
 
 From a checkout:
