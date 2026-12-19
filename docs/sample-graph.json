@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "threads": {
+    "THR-001": {
+      "key": "a1b2c3d4e5f6a7b8",
+      "title": "Fix the failing login test",
+      "goal": "Fix the failing login test",
+      "status": "fixed",
+      "started": "2026-11-10",
+      "ended": "2026-11-10",
+      "sessions": ["1111"],
+      "issues": ["ISS-001"],
+      "commands": ["pytest tests/test_login.py -q"],
+      "files": {
+        "tests/test_login.py": { "added": 1, "removed": 1, "edits": 1 }
+      }
+    },
+    "THR-002": {
+      "key": "b2c3d4e5f6a7b8c9",
+      "title": "Add session timeout config",
+      "goal": "Add configurable session timeout",
+      "status": "clean",
+      "started": "2026-11-11",
+      "ended": "2026-11-11",
+      "sessions": ["2222"],
+      "issues": [],
+      "commands": ["pytest -q"],
+      "files": {
+        "src/auth/login.py": { "added": 18, "removed": 3, "edits": 2 },
+        "config/defaults.json": { "added": 4, "removed": 0, "edits": 1 }
+      }
+    },
+    "THR-003": {
+      "key": "c3d4e5f6a7b8c9d0",
+      "title": "Investigate CI timeout",
+      "goal": "Check why CI fails on login flow",
+      "status": "failed",
+      "started": "2026-11-12",
+      "ended": "2026-11-12",
+      "sessions": ["3333"],
+      "issues": ["ISS-001"],
+      "commands": ["pytest tests/test_login.py -q"],
+      "files": {
+        "tests/test_login.py": { "added": 0, "removed": 0, "edits": 0 }
+      }
+    }
+  },
+  "issues": {
+    "ISS-001": {
+      "title": "TimeoutError: waiting for selector '#login'",
+      "status": "recurring",
+      "occurrences": 2,
+      "threads": ["THR-001", "THR-003"],
+      "files": ["tests/test_login.py"]
+    }
+  },
+  "files": {
+    "config/defaults.json": { "threads": ["THR-002"], "issues": [], "added": 4, "removed": 0, "edits": 1 },
+    "src/auth/login.py": { "threads": ["THR-002"], "issues": [], "added": 18, "removed": 3, "edits": 2 },
+    "tests/test_login.py": { "threads": ["THR-001"], "issues": ["ISS-001"], "added": 1, "removed": 1, "edits": 1 }
+  }
+}

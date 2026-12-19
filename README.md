@@ -55,6 +55,13 @@ touched by 1 thread · +1/-1 lines · 1 linked issue
 
 _A demo GIF recorded from a real failure → fix → recurrence cycle will live here._
 
+## Website / demo
+
+The `docs/` folder contains a static demo site (install, docs, and a sample graph visualization). It can be hosted for free with GitHub Pages.
+
+- Local preview: open `docs/index.html` with a static server (for example `python -m http.server` from `docs/`)
+- GitHub Pages: enable **Settings → Pages → Source: GitHub Actions**; the `pages.yml` workflow deploys `docs/`
+
 ## Why it exists
 
 Agent sessions contain a huge amount of context that disappears when the window closes: goals, files touched, commands, failures, fixes. Re-reading the raw JSONL is expensive; asking the agent "have we seen this before?" means loading the whole transcript again. `worktrail` distills the useful part once:
@@ -106,6 +113,7 @@ cd your-project          # must contain .git, pyproject.toml, package.json, go.m
 worktrail scan          # read new agent sessions, update .worktrail/
 worktrail index         # print the one-line index (issues + threads)
 worktrail show ISS-001  # print one issue (or `show THR-001` for a thread)
+worktrail search "login"  # find matching issues, threads, and files
 worktrail map           # thread/file/issue tree (`--mermaid` for GitHub)
 worktrail path FILE     # every thread that touched a file
 worktrail diff THR-001  # files, churn, commands, and issues in one thread
