@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>worktrail — a zero-effort project trail for coding agents</title>
+  <meta name="description" content="worktrail reads agent session logs and keeps a local, human-readable trail of issues, threads, and file changes. No cloud. No database." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="bg-grid" aria-hidden="true"></div>
+  <header class="site-header">
+    <a class="brand" href="#top">
+      <span class="brand-mark">></span><span class="brand-name">worktrail</span>
+    </a>
+    <nav class="nav">
+      <a href="#how">How it works</a>
+      <a href="#demo">Visual demo</a>
+      <a href="#commands">Commands</a>
+      <a href="#docs">Docs</a>
+      <a class="btn btn-small" href="https://github.com/aashi1710/worktrail" target="_blank" rel="noreferrer">GitHub</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <p class="eyebrow">local-first / stdlib-only / zero-effort</p>
+      <h1>Your agent already did the work.<br><span class="accent">Keep the trail.</span></h1>
+      <p class="lede">
+        <strong>worktrail</strong> reads coding-agent session logs and turns them into a small, human-readable
+        project memory: issues, session threads, and a file graph. No cloud. No database. No extra typing.
+      </p>
+      <div class="cta-row">
+        <a class="btn" href="#install">Install</a>
+        <a class="btn btn-ghost" href="#demo">See the graph</a>
+        <div class="install-pill" id="install-pill" title="Click to copy">
+          <code id="install-cmd">pipx install "git+https://github.com/aashi1710/worktrail"</code>
+          <span class="copy-hint" id="copy-hint">copy</span>
+        </div>
+      </div>
+      <div class="terminal">
+        <div class="terminal-bar">
+          <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
+          <span class="terminal-title">~/acme — scan</span>
+        </div>
+        <pre class="terminal-body"><code><span class="p">$</span> worktrail scan
+worktrail scan: 1 session(s) in project
+  new issues: ISS-001
+  threads: 1
+  wrote: /home/dev/acme/.worktrail
+
+<span class="p">$</span> worktrail index
+ISS-001 | fixed | last 2026-11-10 | seen 1x | TimeoutError: waiting for selector '#login'
+
+<span class="dim">## Threads</span>
+THR-001 | fixed | last 2026-11-10 | 1 file | Fix the failing login test
+
+<span class="p">$</span> worktrail search "timeout"
+<span class="g">[issue]</span> ISS-001 recurring  TimeoutError: waiting for selector '#login'  timeouterror: waiting for selector &lt;str&gt;...</code></pre>
+      </div>
+    </section>
+
+    <section class="stats">
+      <div class="stat"><div class="stat-num">0</div><div class="stat-label">cloud calls</div></div>
+      <div class="stat"><div class="stat-num">0</div><div class="stat-label">runtime deps</div></div>
+      <div class="stat"><div class="stat-num">local</div><div class="stat-label">.worktrail/ in your repo</div></div>
+      <div class="stat"><div class="stat-num">8+</div><div class="stat-label">agent log sources</div></div>
+    </section>
+
+    <section id="how" class="section">
+      <div class="section-head">
+        <p class="eyebrow">how it works</p>
+        <h2>Logs in. Memory out.</h2>
+        <p class="muted">worktrail normalizes different agent logs into one model, then detects what matters.</p>
+      </div>
+      <div class="flow">
+        <div class="flow-card">
+          <div class="flow-step">01</div>
+          <h3>Discover logs</h3>
+          <p>Finds sessions from Claude Code, Codex, Gemini, Qwen, OpenCode, Copilot, Cline/Roo/Kilo, or generic JSONL.</p>
+        </div>
+        <div class="flow-arrow" aria-hidden="true">→</div>
+        <div class="flow-card">
+          <div class="flow-step">02</div>
+          <h3>Normalize events</h3>
+          <p>Converts agent-specific formats into <code>message</code>, <code>command</code>, <code>edit</code>, and <code>result</code> events.</p>
+        </div>
+        <div class="flow-arrow" aria-hidden="true">→</div>
+        <div class="flow-card">
+          <div class="flow-step">03</div>
+          <h3>Detect lifecycle</h3>
+          <p>Normalizes errors into signatures, links failures to fixes, and records recurrences. Rule-based, deterministic.</p>
+        </div>
+        <div class="flow-arrow" aria-hidden="true">→</div>
+        <div class="flow-card">
+          <div class="flow-step">04</div>
+          <h3>Write the trail</h3>
+          <p>Builds <code>INDEX.md</code>, issue/thread files, and <code>graph.json</code>. Redacted. Idempotent. Project-gated.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="demo" class="section section-demo">
+      <div class="section-head row">
+        <div>
+          <p class="eyebrow">visual demo</p>
+          <h2>See the project map.</h2>
+          <p class="muted">A sample <code>graph.json</code> rendered client-side. Threads connect to files and issues.</p>
+        </div>
+        <div class="legend">
+          <span class="leg"><i class="sw sw-thread"></i>thread</span>
+          <span class="leg"><i class="sw sw-file"></i>file</span>
+          <span class="leg"><i class="sw sw-issue"></i>issue</span>
+        </div>
+      </div>
+      <div class="demo-grid">
+        <div class="panel graph-panel">
+          <div class="panel-head">
+            <span class="panel-title">graph.json → visual map</span>
+            <span class="panel-meta" id="graph-meta">loading…</span>
+          </div>
+          <div class="graph-wrap" id="graph-wrap">
+            <svg id="graph-svg" viewBox="0 0 980 520" role="img" aria-label="Worktrail graph showing threads, files, and issues"></svg>
+          </div>
+          <div class="graph-detail" id="graph-detail">Hover or click a node to inspect it.</div>
+        </div>
+        <div class="panel side-panel">
+          <div class="panel-head">
+            <span class="panel-title">what gets written</span>
+          </div>
+          <div class="file-tree">
+<pre><code>.worktrail/
+  INDEX.md           <span class="dim"># one-line summary</span>
+  issues/
+    ISS-001.md       <span class="dim"># symptom → fix → recurrence</span>
+  threads/
+    THR-001.md       <span class="dim"># goal, steps, files, notes</span>
+  graph.json         <span class="dim"># threads ↔ issues ↔ files</span>
+  state.json         <span class="dim"># idempotent scan state</span></code></pre>
+          </div>
+          <div class="panel-head panel-head-sub">
+            <span class="panel-title">sample INDEX.md</span>
+          </div>
+          <div class="sample-index">
+<pre><code>ISS-001 | <span class="status-recurring">recurring</span> | last 2026-11-12 | seen 2x | TimeoutError: waiting for selector '#login'
+
+<span class="dim">## Threads</span>
+THR-003 | <span class="status-failed">failed</span> | last 2026-11-12 | 1 file | Investigate CI timeout
+THR-002 | <span class="status-clean">clean</span>  | last 2026-11-11 | 2 files | Add session timeout config
+THR-001 | <span class="status-fixed">fixed</span>  | last 2026-11-10 | 1 file | Fix the failing login test</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="commands" class="section">
+      <div class="section-head">
+        <p class="eyebrow">commands</p>
+        <h2>Small CLI. Useful memory.</h2>
+      </div>
+      <div class="cmd-grid">
+        <div class="cmd"><code>worktrail scan</code><p>Read new agent sessions and update <code>.worktrail/</code>.</p></div>
+        <div class="cmd"><code>worktrail index</code><p>Print the one-line issue + thread summary.</p></div>
+        <div class="cmd"><code>worktrail show ISS-001</code><p>Show one issue or thread in full.</p></div>
+        <div class="cmd"><code>worktrail search "timeout"</code><p>Find matching issues, threads, and files.</p></div>
+        <div class="cmd"><code>worktrail map</code><p>Render the thread/file/issue map (<code>--mermaid</code> supported).</p></div>
+        <div class="cmd"><code>worktrail path tests/login.py</code><p>See every thread that touched a file.</p></div>
+        <div class="cmd"><code>worktrail diff THR-001</code><p>See files, churn, commands, and issues for a thread.</p></div>
+        <div class="cmd"><code>worktrail doctor</code><p>Check what logs were found, skipped, or warned about.</p></div>
+      </div>
+    </section>
+
+    <section id="install" class="section install-section">
+      <div class="section-head">
+        <p class="eyebrow">install</p>
+        <h2>Run it in 30 seconds.</h2>
+      </div>
+      <div class="install-grid">
+        <div class="panel">
+          <div class="panel-head"><span class="panel-title">install (from GitHub)</span></div>
+          <pre class="code-block"><code><span class="p">$</span> pipx install "git+https://github.com/aashi1710/worktrail"
+
+<span class="dim"># or from a checkout</span>
+<span class="p">$</span> pip install -e ".[dev]"</code></pre>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><span class="panel-title">use</span></div>
+          <pre class="code-block"><code><span class="p">$</span> cd your-project
+<span class="p">$</span> worktrail scan
+<span class="p">$</span> worktrail index
+<span class="p">$</span> worktrail show ISS-001
+<span class="p">$</span> worktrail map --mermaid</code></pre>
+        </div>
+      </div>
+      <p class="muted note">Requires Python 3.10+. Core has zero runtime dependencies. PyPI release is planned.</p>
+    </section>
+
+    <section id="docs" class="section">
+      <div class="section-head">
+        <p class="eyebrow">docs / safety</p>
+        <h2>Built to be boringly safe.</h2>
+      </div>
+      <div class="docs-grid">
+        <div class="doc-card">
+          <h3>Project-gated</h3>
+          <p>Only writes inside a detected project root. No project marker, no writes.</p>
+        </div>
+        <div class="doc-card">
+          <h3>Redacted</h3>
+          <p>Tokens, keys, emails, URL credentials, and private key blocks are redacted before anything is saved.</p>
+        </div>
+        <div class="doc-card">
+          <h3>Deterministic</h3>
+          <p>Same logs produce the same journal. Rescans are idempotent and don't duplicate entries.</p>
+        </div>
+        <div class="doc-card">
+          <h3>Local-only</h3>
+          <p>No cloud, no telemetry, no vector DB. The trail lives in <code>.worktrail/</code> inside your repo.</p>
+        </div>
+      </div>
+      <div class="source-table-wrap panel">
+        <div class="panel-head"><span class="panel-title">supported log sources</span></div>
+        <table class="source-table">
+          <thead><tr><th>Source</th><th>Reads from</th><th>Mode</th></tr></thead>
+          <tbody>
+            <tr><td>Claude Code</td><td><code>~/.claude/projects/&lt;project&gt;/*.jsonl</code></td><td>auto</td></tr>
+            <tr><td>Codex CLI</td><td><code>~/.codex/sessions/**/rollout-*.jsonl</code></td><td>auto</td></tr>
+            <tr><td>Gemini CLI</td><td><code>~/.gemini/tmp/&lt;project&gt;/chats/session-*</code></td><td>auto</td></tr>
+            <tr><td>Qwen Code</td><td><code>~/.qwen/tmp/&lt;project&gt;/chats/session-*</code></td><td>auto</td></tr>
+            <tr><td>OpenCode</td><td><code>~/.local/share/opencode/opencode.db</code></td><td>auto</td></tr>
+            <tr><td>Copilot CLI</td><td><code>~/.copilot/session-state/*/events.jsonl</code></td><td>auto</td></tr>
+            <tr><td>Cline / Roo / Kilo</td><td><code>VS Code globalStorage/&lt;ext&gt;/tasks/*</code></td><td>auto</td></tr>
+            <tr><td>Generic JSONL</td><td>any JSONL via <code>--agent generic-jsonl --logs-dir PATH</code></td><td>manual</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-left">
+      <span class="brand-mark">></span> worktrail
+      <span class="muted">· local project memory for coding agents</span>
+    </div>
+    <div class="footer-right">
+      <a href="https://github.com/aashi1710/worktrail" target="_blank" rel="noreferrer">GitHub</a>
+      <a href="https://github.com/aashi1710/worktrail/issues" target="_blank" rel="noreferrer">Issues</a>
+      <span class="muted">MIT</span>
+    </div>
+  </footer>
+
+  <script src="./app.js"></script>
+</body>
+</html>

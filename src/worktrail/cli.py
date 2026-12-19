@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import re
 import sys
 from dataclasses import dataclass, field
@@ -12,6 +13,7 @@ from . import __version__
 from .detect import process_sessions
 from .gating import find_project_root, journal_dir, same_path
 from .journal import Journal
+from .search import search as search_journal
 from .sources import AGENT_CHOICES, auto_sources, create_source
 from .sources.base import SessionRef, Source
 from .state import State
@@ -89,6 +91,18 @@ def build_parser() -> argparse.ArgumentParser:
     diff_cmd.add_argument("--path", type=Path, default=None, help="project path (default: cwd)")
     diff_cmd.add_argument("--ascii", action="store_true", help="never use Unicode glyphs")
 
+    search_cmd = subparsers.add_parser("search", help="search issues, threads, and files")
+    search_cmd.add_argument("query", help="text to search for")
+    search_cmd.add_argument("--path", type=Path, default=None, help="project path (default: cwd)")
+    search_cmd.add_argument(
+        "--type",
+        choices=("all", "issue", "thread", "file"),
+        default="all",
+        help="what to search (default: all)",
+    )
+    search_cmd.add_argument("--status", default=None, help="filter by status (e.g. open, fixed)")
+    search_cmd.add_argument("--json", action="store_true", help="print matches as JSON")
+
     doctor = subparsers.add_parser("doctor", help="report what scan can see")
     doctor.add_argument("--path", type=Path, default=None, help="project path (default: cwd)")
     doctor.add_argument(
@@ -121,6 +135,8 @@ def main(argv: list[str] | None = None) -> int:
         return cmd_path(args)
     if args.command == "diff":
         return cmd_diff(args)
+    if args.command == "search":
+        return cmd_search(args)
     if args.command == "doctor":
         return cmd_doctor(args)
     parser.print_help()
@@ -265,6 +281,34 @@ def cmd_diff(args: argparse.Namespace) -> int:
         print(f"worktrail: {thread_id} not found", file=sys.stderr)
         return 1
     _write(output + "\n")
+    return 0
+
+
+def cmd_search(args: argparse.Namespace) -> int:
+    root = find_project_root(args.path or Path.cwd())
+    if root is None:
+        print("worktrail: no project root found", file=sys.stderr)
+        return 1
+    query = args.query.strip()
+    if not query:
+        print("worktrail: search query cannot be empty", file=sys.stderr)
+        return 2
+    matches = search_journal(root, query, kind=args.type, status=args.status)
+    if args.json:
+        payload = {"query": query, "matches": [item.to_dict() for item in matches]}
+        _write(json.dumps(payload, indent=2, ensure_ascii=False) + "\n")
+        return 0
+    if not matches:
+        print(f"worktrail: no matches for {query!r}")
+        return 0
+    for item in matches:
+        if item.kind == "file":
+            line = f"[file] {item.id}  {item.detail}"
+        else:
+            status = f" {item.status}" if item.status else ""
+            detail = f"  {item.detail}" if item.detail else ""
+            line = f"[{item.kind}] {item.id}{status}  {item.title}{detail}"
+        _write(line + "\n")
     return 0
 
 
